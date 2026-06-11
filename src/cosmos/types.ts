@@ -22,3 +22,17 @@ export interface ReadResult {
   continuationToken?: string | null;
   count: number;
 }
+
+export interface QueryOptions {
+  query: string;
+  parameters?: { [name: string]: any } | Array<{ name: string; value: any }>;
+  pageSize?: number;
+  continuationToken?: string | null;
+  partitionKey?: any;
+}
+
+export interface QueryResult {
+  documents: any[];
+  continuationToken?: string | null;
+  count: number;
+}
