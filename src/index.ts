@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { listDatabases } from "./mcpTools/listDatabases";
 import { listContainers } from "./mcpTools/listContainers";
 import { readDocument } from "./mcpTools/readDocument";
+import { queryDocuments } from "./mcpTools/queryDocuments";
 
 import {
   ListToolsRequestSchema,
@@ -60,6 +61,22 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["databaseId", "containerId"]
         }
       }
+      ,
+      {
+        name: "query_documents",
+        description: "Run a parameterized SELECT query against a container (read-only)",
+        inputSchema: {
+          type: "object",
+          properties: {
+            databaseId: { type: "string" },
+            containerId: { type: "string" },
+            query: { type: "string" },
+            parameters: { type: ["object", "array"] , description: "Named parameter object or array of {name,value}" },
+            options: { type: "object" }
+          },
+          required: ["databaseId", "containerId", "query"]
+        }
+      }
     ]
   };
 });
@@ -94,6 +111,28 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 (args as any).databaseId,
                 (args as any).containerId,
                 (args as any).options || {}
+              )
+            )
+          }
+        ]
+      };
+
+    case "query_documents":
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              await queryDocuments(
+                (args as any).databaseId,
+                (args as any).containerId,
+                {
+                  query: (args as any).query,
+                  parameters: (args as any).parameters,
+                  pageSize: (args as any).options?.pageSize,
+                  continuationToken: (args as any).options?.continuationToken,
+                  partitionKey: (args as any).options?.partitionKey
+                }
               )
             )
           }
